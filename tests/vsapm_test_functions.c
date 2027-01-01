@@ -32,10 +32,12 @@
 #include <stdlib.h>
 #endif
 
+#include "vsapm_test_functions.h"
 #include "vsapm_test_libbfio.h"
 #include "vsapm_test_libcerror.h"
 #include "vsapm_test_libclocale.h"
 #include "vsapm_test_libuna.h"
+#include "vsapm_test_unused.h"
 
 /* Retrieves source as a narrow string
  * Returns 1 if successful or -1 on error
@@ -560,6 +562,207 @@ int vsapm_test_close_file_io_handle(
 		result = -1;
 	}
 	return( result );
+}
+
+/* Frees a custom IO handle
+ * The custom IO handle itself is not freed
+ * Returns 1 if successful or -1 on error
+ */
+int vsapm_test_custom_io_handle_free(
+     vsapm_test_custom_io_handle_t **io_handle,
+     libcerror_error_t **error )
+{
+	static char *function = "vsapm_test_custom_io_handle_free";
+	int result            = 1;
+
+	if( ( *io_handle )->fail_free != 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+		 "%s: unable to free IO handle.",
+		 function );
+
+		result = -1;
+	}
+	*io_handle = NULL;
+
+	return( result );
+}
+
+/* Opens a custom IO handle
+ * Returns 1 if successful or -1 on error
+ */
+int vsapm_test_custom_io_handle_open(
+     vsapm_test_custom_io_handle_t *io_handle,
+     int access_flags VSAPM_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error VSAPM_TEST_ATTRIBUTE_UNUSED )
+{
+	VSAPM_TEST_UNREFERENCED_PARAMETER( access_flags )
+	VSAPM_TEST_UNREFERENCED_PARAMETER( error )
+
+	io_handle->is_open = 1;
+	io_handle->offset  = 0;
+
+	return( 1 );
+}
+
+/* Closes a custom IO handle
+ * Returns 0 if successful or -1 on error
+ */
+int vsapm_test_custom_io_handle_close(
+     vsapm_test_custom_io_handle_t *io_handle,
+     libcerror_error_t **error )
+{
+	static char *function = "vsapm_test_custom_io_handle_close";
+
+	io_handle->is_open = 0;
+
+	if( io_handle->fail_close != 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_CLOSE_FAILED,
+		 "%s: unable to close IO handle.",
+		 function );
+
+		return( -1 );
+	}
+	return( 0 );
+}
+
+/* Reads from a custom IO handle
+ * Returns the number of bytes read
+ */
+ssize_t vsapm_test_custom_io_handle_read(
+         vsapm_test_custom_io_handle_t *io_handle,
+         uint8_t *buffer,
+         size_t size,
+         libcerror_error_t **error VSAPM_TEST_ATTRIBUTE_UNUSED )
+{
+	size_t read_size = 0;
+
+	VSAPM_TEST_UNREFERENCED_PARAMETER( error )
+
+	if( (size64_t) io_handle->offset < (size64_t) io_handle->data_size )
+	{
+		read_size = io_handle->data_size - (size_t) io_handle->offset;
+
+		if( read_size > size )
+		{
+			read_size = size;
+		}
+		memory_copy(
+		 buffer,
+		 &( io_handle->data[ io_handle->offset ] ),
+		 read_size );
+
+		io_handle->offset += read_size;
+	}
+	return( (ssize_t) read_size );
+}
+
+/* Seeks an offset in a custom IO handle
+ * Returns the offset
+ */
+off64_t vsapm_test_custom_io_handle_seek_offset(
+         vsapm_test_custom_io_handle_t *io_handle,
+         off64_t offset,
+         int whence,
+         libcerror_error_t **error VSAPM_TEST_ATTRIBUTE_UNUSED )
+{
+	VSAPM_TEST_UNREFERENCED_PARAMETER( error )
+
+	if( whence == SEEK_CUR )
+	{
+		offset += io_handle->offset;
+	}
+	else if( whence == SEEK_END )
+	{
+		offset += (off64_t) io_handle->data_size;
+	}
+	io_handle->offset = offset;
+
+	return( offset );
+}
+
+/* Determines if a custom IO handle is open
+ * Returns 1 if open, 0 if not or -1 on error
+ */
+int vsapm_test_custom_io_handle_is_open(
+     vsapm_test_custom_io_handle_t *io_handle,
+     libcerror_error_t **error )
+{
+	static char *function = "vsapm_test_custom_io_handle_is_open";
+
+	if( io_handle->fail_is_open != 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_GENERIC,
+		 "%s: unable to determine if IO handle is open.",
+		 function );
+
+		return( -1 );
+	}
+	return( io_handle->is_open );
+}
+
+/* Retrieves the size of a custom IO handle
+ * Returns 1 if successful or -1 on error
+ */
+int vsapm_test_custom_io_handle_get_size(
+     vsapm_test_custom_io_handle_t *io_handle,
+     size64_t *size,
+     libcerror_error_t **error VSAPM_TEST_ATTRIBUTE_UNUSED )
+{
+	VSAPM_TEST_UNREFERENCED_PARAMETER( error )
+
+	*size = (size64_t) io_handle->data_size;
+
+	return( 1 );
+}
+
+/* Initializes a file IO handle that uses a custom IO handle
+ * The IO handle is not freed by the file IO handle
+ * Returns 1 if successful or -1 on error
+ */
+int vsapm_test_initialize_custom_file_io_handle(
+     libbfio_handle_t **file_io_handle,
+     vsapm_test_custom_io_handle_t *io_handle,
+     libcerror_error_t **error )
+{
+	static char *function = "vsapm_test_initialize_custom_file_io_handle";
+
+	if( libbfio_handle_initialize(
+	     file_io_handle,
+	     (intptr_t *) io_handle,
+	     (int (*)(intptr_t **, libcerror_error_t **)) &vsapm_test_custom_io_handle_free,
+	     NULL,
+	     (int (*)(intptr_t *, int, libcerror_error_t **)) &vsapm_test_custom_io_handle_open,
+	     (int (*)(intptr_t *, libcerror_error_t **)) &vsapm_test_custom_io_handle_close,
+	     (ssize_t (*)(intptr_t *, uint8_t *, size_t, libcerror_error_t **)) &vsapm_test_custom_io_handle_read,
+	     NULL,
+	     (off64_t (*)(intptr_t *, off64_t, int, libcerror_error_t **)) &vsapm_test_custom_io_handle_seek_offset,
+	     NULL,
+	     (int (*)(intptr_t *, libcerror_error_t **)) &vsapm_test_custom_io_handle_is_open,
+	     (int (*)(intptr_t *, size64_t *, libcerror_error_t **)) &vsapm_test_custom_io_handle_get_size,
+	     LIBBFIO_FLAG_IO_HANDLE_MANAGED,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create file IO handle.",
+		 function );
+
+		return( -1 );
+	}
+	return( 1 );
 }
 
 /* Initializes synthetic Apple Partition Map (APM) volume data for testing

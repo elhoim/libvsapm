@@ -39,6 +39,10 @@
 
 #include "../vsapmtools/info_handle.h"
 
+#if defined( __GNUC__ ) && !defined( LIBVSAPM_DLL_IMPORT )
+#include "../libvsapm/libvsapm_volume.h"
+#endif
+
 /* Tests the vsapmtools_system_string_copy_from_64_bit_in_decimal function
  * Returns 1 if successful or 0 if not
  */
@@ -514,6 +518,10 @@ int vsapm_test_tools_info_handle_signal_abort(
 	libcerror_error_t *error   = NULL;
 	int result                 = 0;
 
+#if defined( __GNUC__ ) && !defined( LIBVSAPM_DLL_IMPORT )
+	libvsapm_io_handle_t *io_handle = NULL;
+#endif
+
 	/* Test error cases
 	 */
 	result = info_handle_signal_abort(
@@ -563,6 +571,34 @@ int vsapm_test_tools_info_handle_signal_abort(
 	VSAPM_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if defined( __GNUC__ ) && !defined( LIBVSAPM_DLL_IMPORT )
+
+	/* Test info_handle_signal_abort with libvsapm_volume_signal_abort failing
+	 */
+	io_handle = ( (libvsapm_internal_volume_t *) info_handle->input_volume )->io_handle;
+	( (libvsapm_internal_volume_t *) info_handle->input_volume )->io_handle = NULL;
+
+	result = info_handle_signal_abort(
+	          info_handle,
+	          &error );
+
+	( (libvsapm_internal_volume_t *) info_handle->input_volume )->io_handle = io_handle;
+	io_handle = NULL;
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSAPM_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBVSAPM_DLL_IMPORT ) */
 
 	result = info_handle_free(
 	          &info_handle,

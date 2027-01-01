@@ -47,6 +47,7 @@ check_PROGRAMS = \
 	vsapm_test_tools_info_handle \
 	vsapm_test_tools_output \
 	vsapm_test_tools_signal \
+	vsapm_test_tools_vsapminfo \
 	vsapm_test_volume
 
 vsapm_test_debug_SOURCES = \
@@ -263,6 +264,45 @@ vsapm_test_tools_signal_LDADD = \
 	../libvsapm/libvsapm.la \
 	@LIBCERROR_LIBADD@
 
+vsapm_test_tools_vsapminfo_SOURCES = \
+	../vsapmtools/info_handle.c ../vsapmtools/info_handle.h \
+	../vsapmtools/vsapminfo.c \
+	../vsapmtools/vsapmtools_getopt.c ../vsapmtools/vsapmtools_getopt.h \
+	../vsapmtools/vsapmtools_output.c ../vsapmtools/vsapmtools_output.h \
+	vsapm_test_function_hooks.c vsapm_test_function_hooks.h \
+	vsapm_test_functions.c vsapm_test_functions.h \
+	vsapm_test_libbfio.h \
+	vsapm_test_libcerror.h \
+	vsapm_test_libclocale.h \
+	vsapm_test_libcnotify.h \
+	vsapm_test_libuna.h \
+	vsapm_test_libvsapm.h \
+	vsapm_test_macros.h \
+	vsapm_test_memory.c vsapm_test_memory.h \
+	vsapm_test_rwlock.c vsapm_test_rwlock.h \
+	vsapm_test_tools_vsapminfo.c \
+	vsapm_test_unused.h
+
+vsapm_test_tools_vsapminfo_CPPFLAGS = \
+	$(AM_CPPFLAGS) \
+	-Dmain=vsapminfo_main \
+	-Dwmain=vsapminfo_main
+
+vsapm_test_tools_vsapminfo_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libvsapm/libvsapm.la \
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@LIBINTL@ \
+	@PTHREAD_LIBADD@
+
 vsapm_test_volume_SOURCES = \
 	vsapm_test_extern.h \
 	vsapm_test_functions.c vsapm_test_functions.h \
@@ -380,7 +420,9 @@ CLEANFILES = \
 	test_inputs_*.at \
 	vsapm_test_support.raw \
 	vsapm_test_tools_info_handle.raw \
-	vsapm_test_volume.raw
+	vsapm_test_tools_vsapminfo.raw \
+	vsapm_test_volume.raw \
+	vsapm_test_volume_malloc.raw
 
 DISTCLEANFILES = \
 	*.log \

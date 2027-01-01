@@ -972,6 +972,310 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libvsapm_check_volume_signature_file_io_handle function with a file IO handle that fails
+ * Returns 1 if successful or 0 if not
+ */
+int vsapm_test_check_volume_signature_file_io_handle_errors(
+     void )
+{
+	uint8_t volume_data[ 4096 ];
+
+	vsapm_test_custom_io_handle_t custom_io_handle;
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	int result                       = 0;
+
+	/* Initialize test
+	 */
+	result = vsapm_test_initialize_apm_volume_data(
+	          volume_data,
+	          4096,
+	          512,
+	          &error );
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSAPM_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_set(
+	 &custom_io_handle,
+	 0,
+	 sizeof( vsapm_test_custom_io_handle_t ) );
+
+	custom_io_handle.data      = volume_data;
+	custom_io_handle.data_size = 4096;
+
+	result = vsapm_test_initialize_custom_file_io_handle(
+	          &file_io_handle,
+	          &custom_io_handle,
+	          &error );
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSAPM_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	VSAPM_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsapm_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSAPM_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test libvsapm_check_volume_signature_file_io_handle with is open failing
+	 */
+	custom_io_handle.fail_is_open = 1;
+
+	result = libvsapm_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	custom_io_handle.fail_is_open = 0;
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSAPM_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libvsapm_check_volume_signature_file_io_handle with close failing
+	 */
+	custom_io_handle.fail_close = 1;
+
+	result = libvsapm_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	custom_io_handle.fail_close = 0;
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSAPM_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSAPM_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_VSAPM_TEST_MEMORY )
+
+/* Tests the libvsapm_check_volume_signature function with malloc failing
+ * Returns 1 if successful or 0 if not
+ */
+int vsapm_test_check_volume_signature_malloc(
+     const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+
+	libcerror_error_t *error        = NULL;
+	int number_of_malloc_fail_tests = 8;
+	int result                      = 0;
+	int test_number                 = 0;
+
+	/* Initialize test
+	 */
+	result = vsapm_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSAPM_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libvsapm_check_volume_signature with malloc failing
+		 */
+		vsapm_test_malloc_attempts_before_fail = test_number;
+
+		result = libvsapm_check_volume_signature(
+		          narrow_source,
+		          &error );
+
+		if( vsapm_test_malloc_attempts_before_fail != -1 )
+		{
+			vsapm_test_malloc_attempts_before_fail = -1;
+
+			libcerror_error_free(
+			 &error );
+		}
+		else
+		{
+			VSAPM_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			VSAPM_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+/* Tests the libvsapm_check_volume_signature_wide function with malloc failing
+ * Returns 1 if successful or 0 if not
+ */
+int vsapm_test_check_volume_signature_wide_malloc(
+     const system_character_t *source )
+{
+	wchar_t wide_source[ 256 ];
+
+	libcerror_error_t *error        = NULL;
+	int number_of_malloc_fail_tests = 8;
+	int result                      = 0;
+	int test_number                 = 0;
+
+	/* Initialize test
+	 */
+	result = vsapm_test_get_wide_source(
+	          source,
+	          wide_source,
+	          256,
+	          &error );
+
+	VSAPM_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSAPM_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libvsapm_check_volume_signature_wide with malloc failing
+		 */
+		vsapm_test_malloc_attempts_before_fail = test_number;
+
+		result = libvsapm_check_volume_signature_wide(
+		          wide_source,
+		          &error );
+
+		if( vsapm_test_malloc_attempts_before_fail != -1 )
+		{
+			vsapm_test_malloc_attempts_before_fail = -1;
+
+			libcerror_error_free(
+			 &error );
+		}
+		else
+		{
+			VSAPM_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			VSAPM_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+#endif /* defined( HAVE_VSAPM_TEST_MEMORY ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1075,6 +1379,28 @@ int main(
 	 "libvsapm_check_volume_signature_file_io_handle",
 	 vsapm_test_check_volume_signature_file_io_handle,
 	 source );
+
+	VSAPM_TEST_RUN(
+	 "libvsapm_check_volume_signature_file_io_handle_errors",
+	 vsapm_test_check_volume_signature_file_io_handle_errors );
+
+#if defined( HAVE_VSAPM_TEST_MEMORY )
+
+	VSAPM_TEST_RUN_WITH_ARGS(
+	 "libvsapm_check_volume_signature_malloc",
+	 vsapm_test_check_volume_signature_malloc,
+	 source );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	VSAPM_TEST_RUN_WITH_ARGS(
+	 "libvsapm_check_volume_signature_wide_malloc",
+	 vsapm_test_check_volume_signature_wide_malloc,
+	 source );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+#endif /* defined( HAVE_VSAPM_TEST_MEMORY ) */
 
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 
