@@ -1,6 +1,6 @@
 # Tests tools functions and types.
 
-$ToolsTests = "getopt info_handle output signal"
+$ToolsTests = "getopt info_handle output signal vsapminfo"
 $OptionSets = "" -split " "
 
 . .\test_functions.ps1

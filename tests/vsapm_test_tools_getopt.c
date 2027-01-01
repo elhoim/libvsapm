@@ -363,6 +363,10 @@ int vsapm_test_tools_getopt_usage_fprint(
 {
 	char buffer[ 512 ];
 
+	vsapmtools_option_t long_argument_options[ 1 ] = {
+		{ 0, "a_source_argument_with_a_name_that_is_longer_than_the_maximum_line_length_of_80_characters", "the source" }
+	};
+
 	FILE *file_stream   = NULL;
 	char *search_result = NULL;
 	size_t read_count   = 0;
@@ -463,6 +467,51 @@ int vsapm_test_tools_getopt_usage_fprint(
 	 "Test description",
 	 vsapm_test_tools_getopt_options2,
 	 (int) ( sizeof( vsapm_test_tools_getopt_options2 ) / sizeof( vsapmtools_option_t ) ) );
+
+	fclose(
+	 file_stream );
+
+	file_stream = NULL;
+
+	/* Test that a fixed position argument that does not fit on the usage line is wrapped
+	 */
+	file_stream = tmpfile();
+
+	VSAPM_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	vsapmtools_getopt_usage_fprint(
+	 file_stream,
+	 "vsapmtest",
+	 NULL,
+	 long_argument_options,
+	 1 );
+
+	rewind(
+	 file_stream );
+
+	read_count = fread(
+	              buffer,
+	              1,
+	              sizeof( buffer ) - 1,
+	              file_stream );
+
+	VSAPM_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	buffer[ read_count ] = 0;
+
+	search_result = narrow_string_search_string(
+	                 buffer,
+	                 "Usage: vsapmtest\n                 a_source_argument",
+	                 read_count );
+
+	VSAPM_TEST_ASSERT_IS_NOT_NULL(
+	 "search_result",
+	 search_result );
 
 	fclose(
 	 file_stream );

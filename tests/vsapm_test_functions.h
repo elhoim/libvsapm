@@ -32,6 +32,41 @@
 extern "C" {
 #endif
 
+/* Custom IO handle to test error cases of the file IO handle functions
+ */
+typedef struct vsapm_test_custom_io_handle vsapm_test_custom_io_handle_t;
+
+struct vsapm_test_custom_io_handle
+{
+	/* The data
+	 */
+	const uint8_t *data;
+
+	/* The data size
+	 */
+	size_t data_size;
+
+	/* The current offset
+	 */
+	off64_t offset;
+
+	/* Value to indicate the IO handle is open
+	 */
+	int is_open;
+
+	/* Value to indicate the is open function should fail
+	 */
+	int fail_is_open;
+
+	/* Value to indicate the close function should fail
+	 */
+	int fail_close;
+
+	/* Value to indicate the free function should fail
+	 */
+	int fail_free;
+};
+
 int vsapm_test_get_narrow_source(
      const system_character_t *source,
      char *narrow_string,
@@ -56,6 +91,45 @@ int vsapm_test_open_file_io_handle(
 
 int vsapm_test_close_file_io_handle(
      libbfio_handle_t **file_io_handle,
+     libcerror_error_t **error );
+
+int vsapm_test_custom_io_handle_free(
+     vsapm_test_custom_io_handle_t **io_handle,
+     libcerror_error_t **error );
+
+int vsapm_test_custom_io_handle_open(
+     vsapm_test_custom_io_handle_t *io_handle,
+     int access_flags,
+     libcerror_error_t **error );
+
+int vsapm_test_custom_io_handle_close(
+     vsapm_test_custom_io_handle_t *io_handle,
+     libcerror_error_t **error );
+
+ssize_t vsapm_test_custom_io_handle_read(
+         vsapm_test_custom_io_handle_t *io_handle,
+         uint8_t *buffer,
+         size_t size,
+         libcerror_error_t **error );
+
+off64_t vsapm_test_custom_io_handle_seek_offset(
+         vsapm_test_custom_io_handle_t *io_handle,
+         off64_t offset,
+         int whence,
+         libcerror_error_t **error );
+
+int vsapm_test_custom_io_handle_is_open(
+     vsapm_test_custom_io_handle_t *io_handle,
+     libcerror_error_t **error );
+
+int vsapm_test_custom_io_handle_get_size(
+     vsapm_test_custom_io_handle_t *io_handle,
+     size64_t *size,
+     libcerror_error_t **error );
+
+int vsapm_test_initialize_custom_file_io_handle(
+     libbfio_handle_t **file_io_handle,
+     vsapm_test_custom_io_handle_t *io_handle,
      libcerror_error_t **error );
 
 int vsapm_test_initialize_apm_volume_data(

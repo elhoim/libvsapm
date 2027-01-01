@@ -158,6 +158,7 @@ stamp-h[1-9]
 /tests/vsapm_test_tools_info_handle
 /tests/vsapm_test_tools_output
 /tests/vsapm_test_tools_signal
+/tests/vsapm_test_tools_vsapminfo
 /tests/vsapm_test_volume
 
 # Local library dependencies specific files

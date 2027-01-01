@@ -23,6 +23,7 @@ MSVSCPP_FILES = \
 	vsapm_test_tools_info_handle/vsapm_test_tools_info_handle.vcproj \
 	vsapm_test_tools_output/vsapm_test_tools_output.vcproj \
 	vsapm_test_tools_signal/vsapm_test_tools_signal.vcproj \
+	vsapm_test_tools_vsapminfo/vsapm_test_tools_vsapminfo.vcproj \
 	vsapm_test_volume/vsapm_test_volume.vcproj \
 	vsapminfo/vsapminfo.vcproj \
 	libvsapm.sln
